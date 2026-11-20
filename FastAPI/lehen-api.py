@@ -1,6 +1,17 @@
 from fastapi import FastAPI
 
+
+
 app = FastAPI(title="Zereginen APIa")
+
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],      # en clase vale; en producción, el origen concreto
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/agurra")
 def hasiera():
@@ -73,7 +84,7 @@ def zerrenda(egina: bool | None = None,
 
 @app.get("/zereginak/kopurua")
 def kopurua():
-    return {"kopurua" : f"{len(zereginak)}"}
+    return {"kopurua" : {len(zereginak)}}
 
 @app.get("/zereginak/{zeregin_id}", response_model=Zeregina)
 def bat_lortu(zeregin_id: int):
