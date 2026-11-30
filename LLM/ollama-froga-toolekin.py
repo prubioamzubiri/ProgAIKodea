@@ -1,5 +1,6 @@
 from openai import OpenAI
 from tools.adibideak.tool_tiempo import obtener_tiempo
+from tools.adibideak.tool_wikipedia import buscar_wikipedia, resumen_wikipedia, PARAM_IDIOMA
 import json
 
 TOOLS = [
@@ -19,15 +20,57 @@ TOOLS = [
                 "required": ["ciudad"],
             },
         },
-    }
-]
+    },
+    {
+            "type": "function",
+            "function": {
+                "name": "buscar_wikipedia",
+                "description": "Busca artículos en Wikipedia sobre un tema. Devuelve una lista "
+                               "de títulos con un fragmento. Úsala cuando no sepas el título "
+                               "exacto del artículo.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "consulta": {"type": "string", "description": "Texto a buscar"},
+                        "idioma": PARAM_IDIOMA,
+                    },
+                    "required": ["consulta"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "resumen_wikipedia",
+                "description": "Obtiene el resumen de un artículo de Wikipedia a partir de su "
+                               "título exacto (por ejemplo, uno devuelto por buscar_wikipedia).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "titulo": {"type": "string", "description": "Título exacto del artículo"},
+                        "idioma": PARAM_IDIOMA,
+                    },
+                    "required": ["titulo"],
+                },
+            },
+        },
+    ]
 
 # Mapa nombre -> función, para poder añadir más tools fácilmente
-FUNCIONES = {"obtener_tiempo": obtener_tiempo}
+FUNCIONES = {"obtener_tiempo": obtener_tiempo,
+             "buscar_wikipedia": buscar_wikipedia,
+             "resumen_wikipedia": resumen_wikipedia}
 
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
-messages = [{"role": "system", "content": "Euskarazko laguntzailea zara."},]
+SISTEMA = (
+    "Eres un asistente útil. Para preguntas de conocimiento general usa las "
+    "herramientas de Wikipedia: primero buscar_wikipedia y después resumen_wikipedia "
+    "con el título más adecuado. Basa tu respuesta en lo que devuelvan e indica la URL."
+)
+
+
+messages = [{"role": "system", "content": SISTEMA},]
 
 
 sarrera_testua = input(">> ")
@@ -50,7 +93,7 @@ while sarrera_testua != "exit":
         if not erantzuna.tool_calls:
             print(f"llm: {erantzuna.content}")
             bukatua = True
-            messages.append({"role": "assistant", "content": erantzuna})
+            messages.append({"role": "assistant", "content": erantzuna.content})
 
         else:
             messages.append(erantzuna)
