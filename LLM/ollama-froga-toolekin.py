@@ -61,6 +61,12 @@ FUNCIONES = {"obtener_tiempo": obtener_tiempo,
              "buscar_wikipedia": buscar_wikipedia,
              "resumen_wikipedia": resumen_wikipedia}
 
+from use_skills import SKILLS, TOOL_CARGAR_SKILL, cargar_skill, prompt_skills
+
+TOOLS.append(TOOL_CARGAR_SKILL)
+FUNCIONES["cargar_skill"] = cargar_skill
+
+
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
 SISTEMA = (
@@ -69,6 +75,9 @@ SISTEMA = (
     "con el título más adecuado. Basa tu respuesta en lo que devuelvan e indica la URL."
 )
 
+SISTEMA += prompt_skills()
+
+SISTEMA += "Adarrean nago"
 
 messages = [{"role": "system", "content": SISTEMA},]
 
